@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#102e79" />
+    <meta
+      name="description"
+      content="Encontrá tu próximo hogar con OLÁ Servicios Inmobiliarios."
+    />
+    <title>OLÁ — Encontrá tu próximo hogar</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="OLÁ, inicio">
+        <svg class="brand-mark" viewBox="0 0 50 40" aria-hidden="true">
+          <path d="M3 21c8-8 16-8 24 0s15 8 22 0M20 15 32 3l13 12v10" />
+        </svg>
+        <span class="brand-name">OLÁ<span>.</span></span>
+        <span class="brand-caption">SERVICIOS INMOBILIARIOS</span>
+      </a>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="#propiedades">Propiedades</a>
+        <a href="#nosotros">Nosotros</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <a class="header-contact" href="#contacto">
+        Hablemos <span aria-hidden="true">↗</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-photo"></div>
+        <div class="hero-shade"></div>
+        <div class="hero-content">
+          <p class="eyebrow"><span></span> TU PRÓXIMO CAPÍTULO EMPIEZA ACÁ</p>
+          <h1 id="hero-title">Un lugar para<br />sentirte <em>en casa.</em></h1>
+          <p class="hero-copy">
+            Te acompañamos a encontrar ese espacio que siempre imaginaste.
+          </p>
+          <a class="hero-link" href="#propiedades">Explorar propiedades <span>↓</span></a>
+        </div>
+
+        <form class="search-panel" id="search-form">
+          <div class="search-tabs" role="group" aria-label="Tipo de operación">
+            <button class="search-tab active" type="button" data-operation="Comprar">Comprar</button>
+            <button class="search-tab" type="button" data-operation="Alquilar">Alquilar</button>
+          </div>
+          <div class="search-fields">
+            <label class="search-field location-field">
+              <span>UBICACIÓN</span>
+              <span class="field-input">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.3" /></svg>
+                <input id="location-input" type="search" placeholder="Ciudad, barrio o dirección" />
+              </span>
+            </label>
+            <label class="search-field type-field">
+              <span>TIPO DE PROPIEDAD</span>
+              <select id="type-select">
+                <option value="Todas">Todas las propiedades</option>
+                <option value="Casa">Casa</option>
+                <option value="Departamento">Departamento</option>
+                <option value="Casa de campo">Casa de campo</option>
+              </select>
+            </label>
+            <button class="search-button" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+              <span>Buscar</span>
+            </button>
+          </div>
+        </form>
+        <div class="hero-index" aria-hidden="true">01 <span></span> 03</div>
+      </section>
+
+      <section class="trust-strip" id="nosotros" aria-label="Sobre OLÁ">
+        <p>HACEMOS SIMPLE<br />EL CAMINO A TU HOGAR.</p>
+        <div class="trust-divider"></div>
+        <div class="trust-item"><strong>+12</strong><span>años creando<br />nuevos comienzos</span></div>
+        <div class="trust-item"><strong>+850</strong><span>historias que<br />ya encontraron hogar</span></div>
+        <div class="trust-item"><strong>100%</strong><span>acompañamiento<br />en cada paso</span></div>
+        <div class="trust-note"><span class="green-dot"></span> Cerca tuyo, siempre.</div>
+      </section>
+
+      <section class="listings-section" id="propiedades">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow dark-eyebrow"><span></span> UNA SELECCIÓN PARA VOS</p>
+            <h2>Espacios con algo <em>especial.</em></h2>
+          </div>
+          <a class="text-link" href="#propiedades">Ver todas <span>↗</span></a>
+        </div>
+        <div class="listing-toolbar">
+          <p id="results-count" aria-live="polite">Mostrando propiedades destacadas</p>
+          <button class="favorites-filter" id="favorites-filter" type="button" aria-pressed="false">
+            <span>♡</span> Mis favoritos <b id="favorite-count">0</b>
+          </button>
+        </div>
+        <div class="property-grid" id="property-grid"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          <span>⌂</span>
+          <h3>No encontramos propiedades</h3>
+          <p>Probá con otra búsqueda o quitá algunos filtros.</p>
+          <button class="outline-button" id="clear-search" type="button">Limpiar búsqueda</button>
+        </div>
+      </section>
+
+      <section class="contact-banner" id="contacto">
+        <div>
+          <p class="eyebrow"><span></span> ESTAMOS PARA ACOMPAÑARTE</p>
+          <h2>¿Lo imaginás?<br /><em>Hagámoslo realidad.</em></h2>
+        </div>
+        <a href="mailto:hola@ola.com.ar" class="contact-button">Hablemos de tu próximo hogar <span>↗</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="#">OLÁ<span>.</span></a>
+      <p>Servicios inmobiliarios · Hecho para encontrar tu lugar.</p>
+      <span>© 2025 OLÁ Inmobiliaria</span>
+    </footer>
+
+    <a
+      class="whatsapp-button"
+      href="https://wa.me/5493512241842?text=Hola%2C%20quiero%20hacer%20una%20consulta%20inmobiliaria."
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Escribir por WhatsApp al +54 9 351 224-1842"
+    >
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3.5A12.3 12.3 0 0 0 5.4 22l-1.6 6 6.2-1.6A12.5 12.5 0 1 0 16 3.5Z" />
+        <path d="M12.1 10.3c-.3-.7-.7-.7-1-.7h-.8c-.3 0-.8.1-1.2.6-.4.4-1.5 1.5-1.5 3.6s1.5 4.1 1.7 4.4c.2.3 2.9 4.6 7.1 6.2 3.5 1.4 4.2 1.1 5 .9.8-.1 2.5-1 2.8-2 .4-1 .4-1.9.2-2.1-.2-.2-.5-.3-1.1-.6s-2.5-1.2-2.9-1.3c-.4-.2-.7-.2-1 .2-.3.4-1.1 1.3-1.3 1.6-.2.3-.5.3-1 .1-.5-.2-1.9-.7-3.6-2.2-1.3-1.1-2.2-2.5-2.4-3-.2-.4 0-.7.2-.9l.7-.8c.2-.2.3-.4.4-.7.1-.3 0-.5-.1-.7l-1.2-2.8Z" />
+      </svg>
+      <span class="whatsapp-label"><strong>WhatsApp</strong><small>351 224-1842</small></span>
+    </a>
+
+    <dialog class="property-dialog" id="property-dialog">
+      <button class="dialog-close" type="button" aria-label="Cerrar detalle">×</button>
+      <div class="dialog-content" id="dialog-content"></div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
