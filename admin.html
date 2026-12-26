@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#102e79" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Panel asesor — OLÁ Servicios Inmobiliarios</title>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <div class="top-stripe"></div>
+    <header class="topbar">
+      <a class="brand" href="index.html">
+        <span class="brand-name">OLÁ<span>.</span></span>
+        <span class="brand-caption">PANEL DE ASESORES</span>
+      </a>
+      <div class="header-actions">
+        <span class="mode-badge" id="mode-badge">Conectando…</span>
+        <a class="button button-outline" href="index.html">Ver catálogo público</a>
+        <button class="button button-outline" id="sign-out" type="button" hidden>Cerrar sesión</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="panel" id="login-panel">
+        <p class="eyebrow">ACCESO DE ASESORES</p>
+        <h1>Ingresar al panel</h1>
+        <p class="intro">Accedé con la cuenta autorizada para administrar las propiedades de OLÁ.</p>
+        <form id="login-form" class="login-form">
+          <label>Correo electrónico
+            <input name="email" type="email" autocomplete="username" required />
+          </label>
+          <label>Contraseña
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <button class="button button-primary" type="button" id="login-button">Ingresar</button>
+        </form>
+        <p class="status" id="login-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="denied-panel" hidden>
+        <p class="eyebrow">ACCESO RESTRINGIDO</p>
+        <h1>Esta cuenta no está autorizada</h1>
+        <p class="intro">Pedile al administrador que habilite tu usuario en Supabase y volvé a ingresar.</p>
+      </section>
+
+      <div id="dashboard" hidden>
+        <section class="panel">
+          <p class="eyebrow">CATÁLOGO OLÁ</p>
+          <h1>Publicar una propiedad</h1>
+          <p class="intro">Los cambios se publican en el catálogo para todos los visitantes.</p>
+          <form id="property-form">
+            <div class="form-grid">
+              <label>Título
+                <input name="title" placeholder="Ej.: Casa luminosa en Nueva Córdoba" maxlength="120" required />
+              </label>
+              <label>Operación
+                <select name="operation" required>
+                  <option value="Comprar">Venta</option>
+                  <option value="Alquilar">Alquiler</option>
+                </select>
+              </label>
+              <label>Ubicación
+                <input name="location" placeholder="Barrio, ciudad" maxlength="120" required />
+              </label>
+              <label>Tipo de propiedad
+                <select name="type" required>
+                  <option value="Casa">Casa</option>
+                  <option value="Departamento">Departamento</option>
+                  <option value="Casa de campo">Casa de campo</option>
+                </select>
+              </label>
+              <label>Precio
+                <input name="price" placeholder="Ej.: USD 165.000 o $ 540.000 / mes" maxlength="80" required />
+              </label>
+              <label>Dormitorios
+                <input name="beds" type="number" min="0" max="30" value="0" required />
+              </label>
+              <label>Baños
+                <input name="baths" type="number" min="0" max="30" value="0" required />
+              </label>
+              <label>Superficie (m²)
+                <input name="area" type="number" min="0" max="100000" value="0" required />
+              </label>
+              <label>Foto (JPG, PNG o WebP; hasta 8 MB)
+                <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+              </label>
+              <label>O enlace HTTPS de imagen
+                <input name="imageUrl" type="url" placeholder="https://…" />
+              </label>
+            </div>
+            <label class="description-field">Descripción
+              <textarea name="description" rows="4" maxlength="1500" placeholder="Contá qué hace especial a esta propiedad."></textarea>
+            </label>
+            <div class="form-actions">
+              <button class="button button-primary" type="submit" id="publish-button">Publicar propiedad</button>
+              <button class="button button-outline" type="button" id="export-button">Exportar JSON</button>
+            </div>
+          </form>
+          <p class="status" id="dashboard-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel">
+          <div class="list-heading">
+            <div>
+              <p class="eyebrow">GESTIÓN</p>
+              <h2>Propiedades publicadas</h2>
+            </div>
+            <button class="button button-outline" id="refresh-button" type="button">Actualizar</button>
+          </div>
+          <div class="property-list" id="property-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer>OLÁ Servicios Inmobiliarios · Consultas WhatsApp: 351 213 1842</footer>
+    <script src="supabase-config.js"></script>
+    <script src="admin.js" type="module"></script>
+  </body>
+</html>

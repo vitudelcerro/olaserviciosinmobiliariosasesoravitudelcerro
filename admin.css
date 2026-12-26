@@ -1,0 +1,71 @@
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #18233a;
+  background: #f5f7fb;
+  font-synthesis: none;
+  --navy: #102e79;
+  --green: #13a66b;
+  --muted: #788396;
+  --line: #e2e7ef;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, select, textarea { font: inherit; }
+[hidden] { display: none !important; }
+.top-stripe { height: 5px; background: #13bb74; }
+.topbar {
+  min-height: 78px; padding: 12px max(5%, calc((100% - 1080px) / 2));
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: var(--navy); color: #fff;
+}
+.brand { display: flex; flex-direction: column; text-decoration: none; }
+.brand-name { font: 800 28px/1 "Manrope", sans-serif; letter-spacing: -2px; }
+.brand-name span { color: #13bb74; }
+.brand-caption { margin-top: 5px; font-size: 8px; letter-spacing: 1.2px; color: #b7e9d2; }
+.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.mode-badge { color: #d3ddf2; font-size: 11px; }
+.main { width: min(940px, calc(100% - 36px)); margin: 32px auto 64px; display: grid; gap: 20px; }
+.panel { background: #fff; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 26px #142b5710; }
+.eyebrow { margin: 0 0 10px; color: #818ca0; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+h1, h2 { margin: 0; color: var(--navy); font-family: "Manrope", sans-serif; }
+h1 { font-size: clamp(25px, 4vw, 34px); letter-spacing: -1px; }
+h2 { font-size: 21px; }
+.intro { margin: 10px 0 22px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.login-form, .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.login-form { max-width: 560px; }
+label { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #566278; font-size: 12px; font-weight: 700; }
+input, select, textarea { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #dce3ed; border-radius: 7px; background: #fbfcfe; color: #18233a; font-size: 13px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #b8c9ef; border-color: var(--navy); }
+.button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 9px 15px; border: 1px solid transparent; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 700; text-decoration: none; }
+.button:disabled { cursor: wait; opacity: .65; }
+.button-primary { background: var(--navy); color: #fff; }
+.button-primary:hover { background: #19439c; }
+.button-outline { border-color: #d7dfec; background: #fff; color: var(--navy); }
+.header-actions .button-outline { border-color: #ffffff66; background: transparent; color: #fff; }
+.button-danger { background: #fff; border-color: #f0c9cb; color: #b32c34; }
+.description-field { margin-top: 16px; }
+textarea { resize: vertical; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.status { display: none; margin: 16px 0 0; padding: 12px 14px; border: 1px solid #cbe8d6; border-radius: 7px; background: #effaf3; color: #176638; font-size: 12px; line-height: 1.5; }
+.status.is-visible { display: block; }
+.status.is-error { border-color: #f0c9cb; background: #fff3f3; color: #a4262e; }
+.list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.list-heading .eyebrow { margin-bottom: 6px; }
+.property-list { display: grid; gap: 10px; }
+.property-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; }
+.property-row strong { color: #23324e; font-size: 13px; }
+.property-row p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+.empty-list { margin: 0; color: var(--muted); font-size: 13px; }
+footer { padding: 20px; background: var(--navy); color: #d6def0; text-align: center; font-size: 11px; }
+
+@media (max-width: 600px) {
+  .topbar { padding: 12px 18px; align-items: flex-start; }
+  .header-actions { gap: 7px; }
+  .mode-badge { width: 100%; text-align: right; }
+  .header-actions .button { min-height: 38px; padding: 8px 10px; font-size: 10px; }
+  .main { margin-top: 20px; }
+  .login-form, .form-grid { grid-template-columns: 1fr; }
+  .property-row { align-items: flex-start; flex-direction: column; }
+  .list-heading { align-items: flex-start; }
+}

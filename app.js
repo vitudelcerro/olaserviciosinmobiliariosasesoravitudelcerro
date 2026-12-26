@@ -1,4 +1,4 @@
-const properties = [
+let properties = [
   {
     id: 1,
     title: "Casa de luz en el bosque",
@@ -91,6 +91,7 @@ const emptyState = document.querySelector("#empty-state");
 const dialog = document.querySelector("#property-dialog");
 const dialogContent = document.querySelector("#dialog-content");
 const favorites = new Set();
+const whatsappNumber = "5493512131842";
 let operation = "Comprar";
 let searchTerm = "";
 let propertyType = "Todas";
@@ -101,28 +102,39 @@ function visibleProperties() {
     const matchesOperation = property.operation === operation;
     const matchesTerm = `${property.location} ${property.title}`.toLowerCase().includes(searchTerm);
     const matchesType = propertyType === "Todas" || property.type === propertyType;
-    const matchesFavorite = !showFavorites || favorites.has(property.id);
+    const matchesFavorite = !showFavorites || favorites.has(String(property.id));
     return matchesOperation && matchesTerm && matchesType && matchesFavorite;
   });
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
 }
 
 function renderProperties() {
   const results = visibleProperties();
   grid.innerHTML = results.map((property) => `
-    <article class="property-card" data-property="${property.id}" tabindex="0" aria-label="${property.title}, ${property.location}, ${property.price}">
-      <div class="property-image" style="background-image:url('${property.image}')">
+    <article class="property-card" data-property="${escapeHtml(property.id)}" tabindex="0" aria-label="${escapeHtml(property.title)}, ${escapeHtml(property.location)}, ${escapeHtml(property.price)}">
+      <div class="property-image">
+        <img src="${escapeHtml(property.image)}" alt="" loading="lazy" />
         <span class="property-badge">${property.operation === "Comprar" ? "EN VENTA" : "EN ALQUILER"}</span>
-        <button class="favorite-button ${favorites.has(property.id) ? "is-favorite" : ""}" type="button" data-favorite="${property.id}" aria-label="${favorites.has(property.id) ? "Quitar de favoritos" : "Agregar a favoritos"}" aria-pressed="${favorites.has(property.id)}">${favorites.has(property.id) ? "♥" : "♡"}</button>
+        <button class="favorite-button ${favorites.has(String(property.id)) ? "is-favorite" : ""}" type="button" data-favorite="${escapeHtml(property.id)}" aria-label="${favorites.has(String(property.id)) ? "Quitar de favoritos" : "Agregar a favoritos"}" aria-pressed="${favorites.has(String(property.id))}">${favorites.has(String(property.id)) ? "♥" : "♡"}</button>
       </div>
       <div class="property-info">
-        <p class="property-location">${property.location}</p>
-        <h3 class="property-title">${property.title}</h3>
+        <p class="property-location">${escapeHtml(property.location)}</p>
+        <h3 class="property-title">${escapeHtml(property.title)}</h3>
         <div class="property-meta">
-          <span><b>⌂</b> ${property.beds} dorm.</span>
-          <span><b>◇</b> ${property.baths} baños</span>
-          <span><b>↔</b> ${property.area} m²</span>
+          <span><b>⌂</b> ${escapeHtml(property.beds)} dorm.</span>
+          <span><b>◇</b> ${escapeHtml(property.baths)} baños</span>
+          <span><b>↔</b> ${escapeHtml(property.area)} m²</span>
         </div>
-        <div class="property-price"><strong>${property.price}</strong><span>${property.type}</span></div>
+        <div class="property-price"><strong>${escapeHtml(property.price)}</strong><span>${escapeHtml(property.type)}</span></div>
       </div>
     </article>
   `).join("");
@@ -134,21 +146,55 @@ function renderProperties() {
   document.querySelector("#favorite-count").textContent = favorites.size;
 }
 
+function whatsappLink(message) {
+  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
 function showProperty(propertyId) {
-  const property = properties.find((item) => item.id === propertyId);
+  const property = properties.find((item) => String(item.id) === String(propertyId));
   if (!property) return;
   dialogContent.innerHTML = `
-    <div class="dialog-image" style="background-image:url('${property.image}')"></div>
+    <div class="dialog-image"><img src="${escapeHtml(property.image)}" alt="" /></div>
     <div class="dialog-details">
-      <p class="property-location">${property.location} · ${property.type}</p>
-      <h2>${property.title}</h2>
-      <p>${property.description}</p>
-      <div class="property-meta"><span>${property.beds} dormitorios</span><span>${property.baths} baños</span><span>${property.area} m²</span></div>
-      <p><strong>${property.price}</strong></p>
-      <a class="contact-button" href="mailto:hola@ola.com.ar?subject=${encodeURIComponent(`Consulta: ${property.title}`)}">Consultar por esta propiedad <span>↗</span></a>
+      <p class="property-location">${escapeHtml(property.location)} · ${escapeHtml(property.type)}</p>
+      <h2>${escapeHtml(property.title)}</h2>
+      <p>${escapeHtml(property.description)}</p>
+      <div class="property-meta"><span>${escapeHtml(property.beds)} dormitorios</span><span>${escapeHtml(property.baths)} baños</span><span>${escapeHtml(property.area)} m²</span></div>
+      <p><strong>${escapeHtml(property.price)}</strong></p>
+      <a class="contact-button" href="${whatsappLink(`Hola, quisiera más información sobre ${property.title} en ${property.location}.`)}" target="_blank" rel="noopener noreferrer">Consultar por esta propiedad <span>↗</span></a>
     </div>
   `;
   dialog.showModal();
+}
+
+async function loadPublishedProperties() {
+  const url = window.OLA_SUPABASE_URL;
+  const key = window.OLA_SUPABASE_ANON_KEY;
+  if (!url || !key) return;
+
+  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+  const supabase = createClient(url, key);
+  const { data, error } = await supabase
+    .from("properties")
+    .select("id,title,operation,location,type,price,beds,baths,area,image,description")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+
+  properties = data || [];
+}
+
+async function initializeProperties() {
+  try {
+    await loadPublishedProperties();
+    renderProperties();
+  } catch (error) {
+    console.error("No se pudieron cargar las propiedades publicadas:", error);
+    countLabel.textContent = "No se pudieron cargar las propiedades. Volvé a intentar más tarde.";
+    grid.hidden = true;
+    emptyState.hidden = false;
+    emptyState.querySelector("h3").textContent = "No pudimos cargar el catálogo";
+    emptyState.querySelector("p").textContent = "Estamos teniendo un problema. Escribinos por WhatsApp y te ayudamos.";
+  }
 }
 
 document.querySelectorAll(".search-tab").forEach((tab) => {
@@ -165,7 +211,7 @@ document.querySelector("#search-form").addEventListener("submit", (event) => {
   propertyType = document.querySelector("#type-select").value;
   showFavorites = false;
   document.querySelector("#favorites-filter").setAttribute("aria-pressed", "false");
-  renderProperties();
+  initializeProperties();
   document.querySelector("#propiedades").scrollIntoView({ behavior: "smooth" });
 });
 
@@ -173,19 +219,19 @@ grid.addEventListener("click", (event) => {
   const favoriteButton = event.target.closest("[data-favorite]");
   if (favoriteButton) {
     event.stopPropagation();
-    const id = Number(favoriteButton.dataset.favorite);
+    const id = favoriteButton.dataset.favorite;
     favorites.has(id) ? favorites.delete(id) : favorites.add(id);
     renderProperties();
     return;
   }
   const card = event.target.closest("[data-property]");
-  if (card) showProperty(Number(card.dataset.property));
+  if (card) showProperty(card.dataset.property);
 });
 
 grid.addEventListener("keydown", (event) => {
   if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-property]")) {
     event.preventDefault();
-    showProperty(Number(event.target.dataset.property));
+    showProperty(event.target.dataset.property);
   }
 });
 

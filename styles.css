@@ -100,7 +100,8 @@ h1, h2, h3, p { margin-top: 0; }
 .property-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .property-card { background: #fff; overflow: hidden; box-shadow: 0 5px 20px rgba(31, 45, 68, .045); transition: transform .2s, box-shadow .2s; cursor: pointer; }
 .property-card:hover { transform: translateY(-4px); box-shadow: 0 13px 30px rgba(31, 45, 68, .11); }
-.property-image { height: 220px; background-size: cover; background-position: center; position: relative; }
+.property-image { height: 220px; background: #e8edf5; position: relative; }
+.property-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .property-badge { position: absolute; left: 15px; top: 15px; background: #fff; color: var(--navy); padding: 7px 10px; font-size: 9px; font-weight: 700; letter-spacing: .4px; }
 .favorite-button { position: absolute; right: 14px; top: 13px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; color: #687385; font-size: 19px; cursor: pointer; line-height: 1; }
 .favorite-button.is-favorite { color: #e96868; }
@@ -131,7 +132,8 @@ h1, h2, h3, p { margin-top: 0; }
 .property-dialog { width: min(620px, calc(100% - 30px)); padding: 0; border: 0; box-shadow: 0 20px 80px rgba(7, 20, 42, .3); color: var(--ink); }
 .property-dialog::backdrop { background: rgba(8, 18, 35, .65); }
 .dialog-close { position: absolute; right: 12px; top: 9px; z-index: 2; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; font-size: 25px; cursor: pointer; color: var(--ink); }
-.dialog-image { height: 270px; background-size: cover; background-position: center; }
+.dialog-image { height: 270px; background: #e8edf5; }
+.dialog-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dialog-details { padding: 25px 30px 30px; }
 .dialog-details h2 { margin: 4px 0 8px; font: 700 25px "Manrope", sans-serif; }
 .dialog-details p { color: #768194; font-size: 13px; line-height: 1.7; }
@@ -139,7 +141,7 @@ h1, h2, h3, p { margin-top: 0; }
 .dialog-details .contact-button { display: inline-block; margin-top: 16px; background: var(--navy); color: white; }
 .whatsapp-button {
   position: fixed; right: 26px; bottom: 25px; z-index: 6; display: flex; align-items: center; gap: 10px;
-  padding: 11px 17px 11px 13px; border-radius: 40px; background: #17b978; color: #fff;
+  min-height: 52px; padding: 11px 17px 11px 13px; border-radius: 40px; background: #17b978; color: #fff;
   box-shadow: 0 6px 22px rgba(12, 75, 54, .26); transition: background .2s, transform .2s, box-shadow .2s;
 }
 .whatsapp-button:hover { background: #109c63; box-shadow: 0 9px 25px rgba(12, 75, 54, .34); transform: translateY(-2px); }
@@ -202,5 +204,5 @@ h1, h2, h3, p { margin-top: 0; }
   .site-footer p { order: 3; width: 100%; }
   .dialog-image { height: 210px; }
   .dialog-details { padding: 22px; }
-  .whatsapp-button { right: 16px; bottom: 16px; }
+  .whatsapp-button { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
