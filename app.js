@@ -483,4 +483,43 @@ document.querySelectorAll(".main-nav a").forEach((link) => {
   });
 });
 
+const installButton = document.querySelector("#install-app");
+const installStatus = document.querySelector("#install-status");
+let deferredInstallPrompt;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installButton.hidden = false;
+});
+
+installButton.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) {
+    installStatus.textContent = "Para instalar, abrí el menú del navegador y elegí Instalar app o Añadir a pantalla de inicio.";
+    return;
+  }
+
+  deferredInstallPrompt.prompt();
+  const { outcome } = await deferredInstallPrompt.userChoice;
+  installStatus.textContent = outcome === "accepted"
+    ? "Se inició la instalación de OLÁ."
+    : "La instalación se canceló. Podés volver a intentarlo desde este botón.";
+  deferredInstallPrompt = null;
+  installButton.hidden = outcome === "accepted";
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  installButton.hidden = true;
+  installStatus.textContent = "OLÁ quedó instalada en tu dispositivo.";
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.error("No se pudo registrar la aplicación para uso sin conexión:", error);
+    });
+  });
+}
+
 renderProperties();

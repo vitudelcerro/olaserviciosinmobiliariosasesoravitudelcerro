@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "OLÁ Servicios Inmobiliarios",
+  "short_name": "OLÁ Inmobiliaria",
+  "description": "Encontrá tu próximo hogar con OLÁ Servicios Inmobiliarios.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#102e79",
+  "icons": [
+    {
+      "src": "./assets/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

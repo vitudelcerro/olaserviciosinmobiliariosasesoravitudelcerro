@@ -8,6 +8,9 @@
       name="description"
       content="Encontrá tu próximo hogar con OLÁ Servicios Inmobiliarios."
     />
+    <meta name="theme-color" content="#102e79" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="OLÁ — Encontrá tu próximo hogar" />
     <meta
@@ -16,6 +19,9 @@
     />
     <meta name="twitter:card" content="summary" />
     <title>OLÁ — Encontrá tu próximo hogar</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./assets/pwa-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./assets/pwa-icon.svg" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -31,7 +37,9 @@
         <a href="#propiedades">Propiedades</a>
         <a href="#nosotros">Nosotros</a>
         <a href="#contacto">Contacto</a>
+        <button class="install-button" id="install-app" type="button" hidden>Instalar app</button>
       </nav>
+      <span class="sr-only" id="install-status" role="status" aria-live="polite"></span>
       <a class="header-contact" href="#contacto">
         Hablemos <span aria-hidden="true">↗</span>
       </a>
