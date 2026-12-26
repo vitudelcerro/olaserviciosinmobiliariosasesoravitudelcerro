@@ -141,6 +141,11 @@ h1, h2, h3, p { margin-top: 0; }
 .property-price { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; }
 .property-price strong { font: 700 17px "Manrope", sans-serif; color: var(--navy); }
 .property-price span { color: #99a1ae; font-size: 9px; }
+.map-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 13px; color: var(--navy); font-size: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.map-link span { color: #119d64; font-size: 14px; text-decoration: none; }
+.map-link:focus-visible { outline: 3px solid #159c68; outline-offset: 3px; }
+.dialog-map-link { display: flex; width: fit-content; margin: 15px 0 0; }
+.dialog-details .contact-button { display: inline-block; }
 .empty-state { text-align: center; padding: 70px 20px; color: #687385; }
 .empty-state > span { font-size: 42px; color: var(--green); }
 .empty-state h3 { color: var(--ink); margin: 12px 0 8px; }

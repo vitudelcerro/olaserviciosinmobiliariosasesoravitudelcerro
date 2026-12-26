@@ -142,6 +142,13 @@ function renderProperties() {
           <span><b>↔</b> ${escapeHtml(property.area)} m²</span>
         </div>
         <div class="property-price"><strong>${escapeHtml(property.price)}</strong><span>${escapeHtml(property.type)}</span></div>
+        <a
+          class="map-link"
+          href="${googleMapsLink(property)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Ver zona de ${escapeHtml(property.title)} en Google Maps"
+        >Ver zona en Google Maps <span aria-hidden="true">↗</span></a>
       </div>
     </article>
   `).join("");
@@ -155,6 +162,16 @@ function renderProperties() {
 
 function whatsappLink(message) {
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
+function googleMapsLink(property) {
+  const coordinates = Number.isFinite(Number(property.latitude))
+    && Number.isFinite(Number(property.longitude))
+    && property.latitude !== null
+    && property.longitude !== null
+    ? `${property.latitude},${property.longitude}`
+    : property.location;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates)}`;
 }
 
 async function getSupabaseClient() {
@@ -280,6 +297,7 @@ function showProperty(propertyId) {
       <p>${escapeHtml(property.description)}</p>
       <div class="property-meta"><span>${escapeHtml(property.beds)} dormitorios</span><span>${escapeHtml(property.baths)} baños</span><span>${escapeHtml(property.area)} m²</span></div>
       <p><strong>${escapeHtml(property.price)}</strong></p>
+      <a class="map-link dialog-map-link" href="${googleMapsLink(property)}" target="_blank" rel="noopener noreferrer">Ver zona en Google Maps <span aria-hidden="true">↗</span></a>
       <a class="contact-button" href="${whatsappLink(`Hola, quisiera más información sobre ${property.title} en ${property.location}.`)}" target="_blank" rel="noopener noreferrer">Consultar por esta propiedad <span>↗</span></a>
       <button class="voice-button primary dialog-speak" type="button" data-speak-property="${escapeHtml(property.id)}">Escuchar esta propiedad</button>
     </div>
@@ -430,6 +448,7 @@ document.querySelector("#search-form").addEventListener("submit", (event) => {
 });
 
 grid.addEventListener("click", (event) => {
+  if (event.target.closest("a")) return;
   const favoriteButton = event.target.closest("[data-favorite]");
   if (favoriteButton) {
     event.stopPropagation();
