@@ -90,6 +90,7 @@ const countLabel = document.querySelector("#results-count");
 const emptyState = document.querySelector("#empty-state");
 const dialog = document.querySelector("#property-dialog");
 const dialogContent = document.querySelector("#dialog-content");
+const voiceStatus = document.querySelector("#voice-status");
 const reviewsDialog = document.querySelector("#reviews-dialog");
 const reviewList = document.querySelector("#review-list");
 const reviewStatus = document.querySelector("#review-status");
@@ -100,6 +101,8 @@ let operation = "Comprar";
 let searchTerm = "";
 let propertyType = "Todas";
 let showFavorites = false;
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition;
 
 function visibleProperties() {
   return properties.filter((property) => {
@@ -278,10 +281,99 @@ function showProperty(propertyId) {
       <div class="property-meta"><span>${escapeHtml(property.beds)} dormitorios</span><span>${escapeHtml(property.baths)} baños</span><span>${escapeHtml(property.area)} m²</span></div>
       <p><strong>${escapeHtml(property.price)}</strong></p>
       <a class="contact-button" href="${whatsappLink(`Hola, quisiera más información sobre ${property.title} en ${property.location}.`)}" target="_blank" rel="noopener noreferrer">Consultar por esta propiedad <span>↗</span></a>
+      <button class="voice-button primary dialog-speak" type="button" data-speak-property="${escapeHtml(property.id)}">Escuchar esta propiedad</button>
     </div>
   `;
   dialog.showModal();
 }
+
+function speak(text) {
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    voiceStatus.textContent = "La lectura en voz alta no está disponible en este navegador. Podés usar el lector de pantalla del dispositivo.";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "es-AR";
+  utterance.onstart = () => {
+    voiceStatus.textContent = "Reproduciendo lectura. Usá “Detener audio” para interrumpirla.";
+  };
+  utterance.onend = () => {
+    voiceStatus.textContent = "Terminó la lectura. Podés escuchar otra vez o seguir usando el lector de pantalla.";
+  };
+  utterance.onerror = (event) => {
+    if (event.error !== "canceled" && event.error !== "interrupted") {
+      voiceStatus.textContent = "No se pudo reproducir la voz. Podés usar el lector de pantalla del dispositivo.";
+    }
+  };
+  window.speechSynthesis.speak(utterance);
+}
+
+function propertySpeech(property) {
+  return `${property.title}. ${property.operation === "Comprar" ? "En venta" : "En alquiler"}. ${property.location}. ${property.type}. Precio: ${property.price}. ${property.beds} dormitorios, ${property.baths} baños, ${property.area} metros cuadrados. ${property.description}`;
+}
+
+function startVoiceSearch() {
+  if (!SpeechRecognition) {
+    voiceStatus.textContent = "La búsqueda por voz no está disponible en este navegador. Podés escribir en el campo Ubicación o usar el lector de pantalla.";
+    return;
+  }
+
+  recognition?.abort();
+  recognition = new SpeechRecognition();
+  recognition.lang = "es-AR";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    voiceStatus.textContent = "Te escucho. Decí una ciudad, barrio o dirección.";
+  };
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript.trim();
+    document.querySelector("#location-input").value = transcript;
+    searchTerm = transcript.toLocaleLowerCase("es-AR");
+    showFavorites = false;
+    document.querySelector("#favorites-filter").setAttribute("aria-pressed", "false");
+    renderProperties();
+    voiceStatus.textContent = `Buscando propiedades para: ${transcript}.`;
+    document.querySelector("#propiedades").scrollIntoView({ behavior: "smooth" });
+  };
+  recognition.onerror = (event) => {
+    if (event.error === "aborted") return;
+    const message = event.error === "not-allowed"
+      ? "No se dio permiso para usar el micrófono. Podés escribir la búsqueda o usar el lector de pantalla."
+      : "No se entendió la búsqueda. Intentá de nuevo o escribí una ubicación.";
+    voiceStatus.textContent = message;
+  };
+  recognition.onend = () => {
+    if (voiceStatus.textContent.startsWith("Te escucho.")) {
+      voiceStatus.textContent = "No se recibió una búsqueda. Intentá de nuevo o escribí una ubicación.";
+    }
+  };
+  recognition.start();
+}
+
+document.querySelector("#read-properties").addEventListener("click", () => {
+  const results = visibleProperties();
+  if (!results.length) {
+    speak("No encontramos propiedades con los filtros seleccionados.");
+    return;
+  }
+  speak(`Encontramos ${results.length} ${results.length === 1 ? "propiedad" : "propiedades"}. ${results.map(propertySpeech).join(" Siguiente propiedad. ")}`);
+});
+
+document.querySelector("#voice-search").addEventListener("click", startVoiceSearch);
+document.querySelector("#stop-voice").addEventListener("click", () => {
+  window.speechSynthesis?.cancel();
+  recognition?.abort();
+  voiceStatus.textContent = "Audio detenido.";
+});
+dialogContent.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-speak-property]");
+  if (!button) return;
+  const property = properties.find((item) => String(item.id) === button.dataset.speakProperty);
+  if (property) speak(propertySpeech(property));
+});
 
 async function loadPublishedProperties() {
   const supabase = await getSupabaseClient();
