@@ -87,6 +87,11 @@
       <section class="trust-strip" id="nosotros" aria-label="Sobre OLÁ">
         <p>HACEMOS SIMPLE<br />EL CAMINO A TU HOGAR.</p>
         <div class="trust-divider"></div>
+        <button class="reviews-trigger" id="reviews-trigger" type="button" aria-haspopup="dialog">
+          <span class="reviews-trigger-icon" aria-hidden="true">★</span>
+          <span><strong>Opiniones</strong><small>Ver experiencias</small></span>
+          <span class="reviews-trigger-arrow" aria-hidden="true">↗</span>
+        </button>
         <div class="trust-item"><strong>+12</strong><span>años creando<br />nuevos comienzos</span></div>
         <div class="trust-item"><strong>+850</strong><span>historias que<br />ya encontraron hogar</span></div>
         <div class="trust-item"><strong>100%</strong><span>acompañamiento<br />en cada paso</span></div>
@@ -159,6 +164,63 @@
     <dialog class="property-dialog" id="property-dialog">
       <button class="dialog-close" type="button" aria-label="Cerrar detalle">×</button>
       <div class="dialog-content" id="dialog-content"></div>
+    </dialog>
+
+    <dialog class="reviews-dialog" id="reviews-dialog" aria-labelledby="reviews-title">
+      <button class="dialog-close" id="reviews-close" type="button" aria-label="Cerrar opiniones">×</button>
+      <div class="reviews-header">
+        <p class="eyebrow dark-eyebrow"><span></span> EXPERIENCIAS OLÁ</p>
+        <h2 id="reviews-title">Opiniones de clientes</h2>
+        <p>Leé experiencias y compartí la tuya. Cada comentario nuevo se revisa antes de publicarse.</p>
+      </div>
+      <p class="demo-notice" id="reviews-notice">Las opiniones que ves son ejemplos de demostración; no son reseñas de clientes reales.</p>
+      <div class="review-list" id="review-list" aria-live="polite"></div>
+      <section class="review-form-section" aria-labelledby="review-form-title">
+        <h3 id="review-form-title">Compartí tu experiencia</h3>
+        <p>Contanos cómo fue tu experiencia con calidad, atención y precio.</p>
+        <form id="review-form">
+          <div class="review-form-grid">
+            <label>Tu nombre
+              <input name="reviewerName" type="text" minlength="2" maxlength="60" autocomplete="name" required />
+            </label>
+            <label>Comentario
+              <textarea name="comment" rows="3" minlength="10" maxlength="500" required></textarea>
+            </label>
+            <fieldset class="rating-field">
+              <legend>Calidad</legend>
+              <div class="star-input" role="radiogroup" aria-label="Evaluación de calidad">
+                <label><input type="radio" name="qualityRating" value="1" required /><span aria-hidden="true">★</span><span class="sr-only">1 estrella</span></label>
+                <label><input type="radio" name="qualityRating" value="2" /><span aria-hidden="true">★</span><span class="sr-only">2 estrellas</span></label>
+                <label><input type="radio" name="qualityRating" value="3" /><span aria-hidden="true">★</span><span class="sr-only">3 estrellas</span></label>
+                <label><input type="radio" name="qualityRating" value="4" /><span aria-hidden="true">★</span><span class="sr-only">4 estrellas</span></label>
+                <label><input type="radio" name="qualityRating" value="5" /><span aria-hidden="true">★</span><span class="sr-only">5 estrellas</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="rating-field">
+              <legend>Atención</legend>
+              <div class="star-input" role="radiogroup" aria-label="Evaluación de atención">
+                <label><input type="radio" name="attentionRating" value="1" required /><span aria-hidden="true">★</span><span class="sr-only">1 estrella</span></label>
+                <label><input type="radio" name="attentionRating" value="2" /><span aria-hidden="true">★</span><span class="sr-only">2 estrellas</span></label>
+                <label><input type="radio" name="attentionRating" value="3" /><span aria-hidden="true">★</span><span class="sr-only">3 estrellas</span></label>
+                <label><input type="radio" name="attentionRating" value="4" /><span aria-hidden="true">★</span><span class="sr-only">4 estrellas</span></label>
+                <label><input type="radio" name="attentionRating" value="5" /><span aria-hidden="true">★</span><span class="sr-only">5 estrellas</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="rating-field">
+              <legend>Precio</legend>
+              <div class="star-input" role="radiogroup" aria-label="Evaluación de precio">
+                <label><input type="radio" name="priceRating" value="1" required /><span aria-hidden="true">★</span><span class="sr-only">1 estrella</span></label>
+                <label><input type="radio" name="priceRating" value="2" /><span aria-hidden="true">★</span><span class="sr-only">2 estrellas</span></label>
+                <label><input type="radio" name="priceRating" value="3" /><span aria-hidden="true">★</span><span class="sr-only">3 estrellas</span></label>
+                <label><input type="radio" name="priceRating" value="4" /><span aria-hidden="true">★</span><span class="sr-only">4 estrellas</span></label>
+                <label><input type="radio" name="priceRating" value="5" /><span aria-hidden="true">★</span><span class="sr-only">5 estrellas</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <button class="button button-primary review-submit" id="review-submit" type="submit">Enviar opinión</button>
+        </form>
+        <p class="review-status" id="review-status" role="status" aria-live="polite"></p>
+      </section>
     </dialog>
 
     <script src="supabase-config.js"></script>

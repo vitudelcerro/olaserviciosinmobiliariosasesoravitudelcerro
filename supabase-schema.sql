@@ -36,6 +36,53 @@ create policy "Admins can delete properties"
   to authenticated
   using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
+create table if not exists public.customer_reviews (
+  id uuid primary key default gen_random_uuid(),
+  reviewer_name text not null check (char_length(trim(reviewer_name)) between 2 and 60),
+  comment text not null check (char_length(trim(comment)) between 10 and 500),
+  quality_rating integer not null check (quality_rating between 1 and 5),
+  attention_rating integer not null check (attention_rating between 1 and 5),
+  price_rating integer not null check (price_rating between 1 and 5),
+  is_approved boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table public.customer_reviews enable row level security;
+grant select on public.customer_reviews to anon, authenticated;
+grant insert on public.customer_reviews to anon, authenticated;
+grant update, delete on public.customer_reviews to authenticated;
+
+drop policy if exists "Public can read approved reviews" on public.customer_reviews;
+create policy "Public can read approved reviews"
+  on public.customer_reviews for select
+  to anon, authenticated
+  using (is_approved = true);
+
+drop policy if exists "Admins can read all reviews" on public.customer_reviews;
+create policy "Admins can read all reviews"
+  on public.customer_reviews for select
+  to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+drop policy if exists "Visitors can submit pending reviews" on public.customer_reviews;
+create policy "Visitors can submit pending reviews"
+  on public.customer_reviews for insert
+  to anon, authenticated
+  with check (is_approved = false);
+
+drop policy if exists "Admins can moderate reviews" on public.customer_reviews;
+create policy "Admins can moderate reviews"
+  on public.customer_reviews for update
+  to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+drop policy if exists "Admins can delete reviews" on public.customer_reviews;
+create policy "Admins can delete reviews"
+  on public.customer_reviews for delete
+  to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'property-images',

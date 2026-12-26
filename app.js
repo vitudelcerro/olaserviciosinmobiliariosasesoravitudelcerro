@@ -90,8 +90,22 @@ const countLabel = document.querySelector("#results-count");
 const emptyState = document.querySelector("#empty-state");
 const dialog = document.querySelector("#property-dialog");
 const dialogContent = document.querySelector("#dialog-content");
+const reviewsDialog = document.querySelector("#reviews-dialog");
+const reviewList = document.querySelector("#review-list");
+const reviewNotice = document.querySelector("#reviews-notice");
+const reviewStatus = document.querySelector("#review-status");
 const favorites = new Set();
 const whatsappNumber = "5493512131842";
+const demoReviews = [
+  { reviewer_name: "Ejemplo 01", comment: "Comentario de demostración: una experiencia positiva con la calidad del servicio.", quality_rating: 5, attention_rating: 5, price_rating: 4 },
+  { reviewer_name: "Ejemplo 02", comment: "Comentario de demostración: así se verá una opinión sobre la atención recibida.", quality_rating: 4, attention_rating: 5, price_rating: 5 },
+  { reviewer_name: "Ejemplo 03", comment: "Comentario de demostración: este espacio mostrará la experiencia de una persona cliente.", quality_rating: 5, attention_rating: 4, price_rating: 4 },
+  { reviewer_name: "Ejemplo 04", comment: "Comentario de demostración: acá aparecerá el comentario real después de su aprobación.", quality_rating: 4, attention_rating: 4, price_rating: 5 },
+  { reviewer_name: "Ejemplo 05", comment: "Comentario de demostración: se pueden evaluar calidad, atención y precio por separado.", quality_rating: 5, attention_rating: 5, price_rating: 5 },
+  { reviewer_name: "Ejemplo 06", comment: "Comentario de demostración: las opiniones reales se publicarán luego de ser revisadas.", quality_rating: 4, attention_rating: 5, price_rating: 4 },
+  { reviewer_name: "Ejemplo 07", comment: "Comentario de demostración: reemplazá estas tarjetas por experiencias auténticas.", quality_rating: 5, attention_rating: 4, price_rating: 5 }
+];
+let supabaseClientPromise;
 let operation = "Comprar";
 let searchTerm = "";
 let propertyType = "Todas";
@@ -150,6 +164,125 @@ function whatsappLink(message) {
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
+async function getSupabaseClient() {
+  const url = window.OLA_SUPABASE_URL;
+  const key = window.OLA_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  if (!supabaseClientPromise) {
+    supabaseClientPromise = import("https://esm.sh/@supabase/supabase-js@2")
+      .then(({ createClient }) => createClient(url, key))
+      .catch((error) => {
+        supabaseClientPromise = null;
+        throw error;
+      });
+  }
+  return supabaseClientPromise;
+}
+
+function renderReviewCards(reviews) {
+  if (!reviews.length) {
+    reviewList.innerHTML = '<p class="review-empty">Todavía no hay opiniones publicadas. ¡Podés ser la primera persona en compartir la tuya!</p>';
+    return;
+  }
+  reviewList.innerHTML = reviews.map((review) => {
+    const rating = (label, value) => `
+      <span class="review-rating">${label}
+        <span class="review-stars" aria-label="${value} de 5 estrellas">${"★".repeat(value)}${"☆".repeat(5 - value)}</span>
+      </span>`;
+    const date = review.created_at
+      ? new Intl.DateTimeFormat("es-AR", { year: "numeric", month: "short" }).format(new Date(review.created_at))
+      : "Ejemplo";
+    return `
+      <article class="review-card">
+        <div class="review-card-top">
+          <strong>${escapeHtml(review.reviewer_name)}</strong>
+          <span class="review-date">${escapeHtml(date)}</span>
+        </div>
+        <p class="review-comment">${escapeHtml(review.comment)}</p>
+        <div class="review-ratings">
+          ${rating("Calidad", Number(review.quality_rating))}
+          ${rating("Atención", Number(review.attention_rating))}
+          ${rating("Precio", Number(review.price_rating))}
+        </div>
+      </article>`;
+  }).join("");
+}
+
+async function loadReviews() {
+  const supabase = await getSupabaseClient();
+  if (!supabase) {
+    renderReviewCards(demoReviews);
+    reviewNotice.hidden = false;
+    return;
+  }
+  const { data, error } = await supabase
+    .from("customer_reviews")
+    .select("reviewer_name,comment,quality_rating,attention_rating,price_rating,created_at")
+    .eq("is_approved", true)
+    .order("created_at", { ascending: false })
+    .limit(7);
+  if (error) throw error;
+  const reviews = data || [];
+  renderReviewCards(reviews.length ? reviews : demoReviews);
+  reviewNotice.hidden = reviews.length > 0;
+  if (!reviews.length) {
+    reviewNotice.textContent = "Aún no hay opiniones reales aprobadas. Las tarjetas siguientes son solo ejemplos de demostración.";
+  }
+}
+
+document.querySelector("#reviews-trigger").addEventListener("click", async () => {
+  renderReviewCards(demoReviews);
+  reviewNotice.hidden = false;
+  reviewNotice.textContent = "Las opiniones que ves son ejemplos de demostración; no son reseñas de clientes reales.";
+  reviewStatus.className = "review-status";
+  reviewsDialog.showModal();
+  try {
+    await loadReviews();
+  } catch (error) {
+    console.error("No se pudieron cargar las opiniones aprobadas:", error);
+    reviewStatus.textContent = "No se pudieron actualizar las opiniones. Probá de nuevo más tarde.";
+    reviewStatus.className = "review-status is-visible is-error";
+  }
+});
+
+document.querySelector("#reviews-close").addEventListener("click", () => reviewsDialog.close());
+reviewsDialog.addEventListener("click", (event) => {
+  if (event.target === reviewsDialog) reviewsDialog.close();
+});
+
+document.querySelector("#review-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  reviewStatus.className = "review-status";
+  const submitButton = document.querySelector("#review-submit");
+  submitButton.disabled = true;
+  try {
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      throw new Error("El envío de opiniones se habilita al conectar Supabase. Revisá la guía de configuración del proyecto.");
+    }
+    const formData = new FormData(form);
+    const review = {
+      reviewer_name: String(formData.get("reviewerName")).trim(),
+      comment: String(formData.get("comment")).trim(),
+      quality_rating: Number(formData.get("qualityRating")),
+      attention_rating: Number(formData.get("attentionRating")),
+      price_rating: Number(formData.get("priceRating")),
+      is_approved: false
+    };
+    const { error } = await supabase.from("customer_reviews").insert(review);
+    if (error) throw error;
+    form.reset();
+    reviewStatus.textContent = "¡Gracias! Tu opinión quedó pendiente de revisión antes de publicarse.";
+    reviewStatus.className = "review-status is-visible";
+  } catch (error) {
+    reviewStatus.textContent = error.message || "No se pudo enviar la opinión. Probá nuevamente.";
+    reviewStatus.className = "review-status is-visible is-error";
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
 function showProperty(propertyId) {
   const property = properties.find((item) => String(item.id) === String(propertyId));
   if (!property) return;
@@ -168,12 +301,8 @@ function showProperty(propertyId) {
 }
 
 async function loadPublishedProperties() {
-  const url = window.OLA_SUPABASE_URL;
-  const key = window.OLA_SUPABASE_ANON_KEY;
-  if (!url || !key) return;
-
-  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
-  const supabase = createClient(url, key);
+  const supabase = await getSupabaseClient();
+  if (!supabase) return;
   const { data, error } = await supabase
     .from("properties")
     .select("id,title,operation,location,type,price,beds,baths,area,image,description")
@@ -186,7 +315,7 @@ async function loadPublishedProperties() {
 async function initializeProperties() {
   try {
     await loadPublishedProperties();
-    renderProperties();
+    initializeProperties();
   } catch (error) {
     console.error("No se pudieron cargar las propiedades publicadas:", error);
     countLabel.textContent = "No se pudieron cargar las propiedades. Volvé a intentar más tarde.";

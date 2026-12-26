@@ -92,6 +92,83 @@ async function refreshProperties(supabase) {
   list.append(...data.map((property) => makePropertyRow(property, supabase)));
 }
 
+function makeReviewRow(review, supabase) {
+  const row = document.createElement("article");
+  row.className = "property-row review-admin-row";
+  const details = document.createElement("div");
+  const name = document.createElement("strong");
+  name.textContent = review.reviewer_name;
+  const comment = document.createElement("p");
+  comment.textContent = review.comment;
+  const ratings = document.createElement("p");
+  ratings.textContent = `Calidad ${review.quality_rating}/5 · Atención ${review.attention_rating}/5 · Precio ${review.price_rating}/5 · ${review.is_approved ? "Publicada" : "Pendiente"}`;
+  details.append(name, comment, ratings);
+
+  const actions = document.createElement("div");
+  actions.className = "review-admin-actions";
+  if (!review.is_approved) {
+    const approve = document.createElement("button");
+    approve.className = "button button-primary";
+    approve.type = "button";
+    approve.textContent = "Aprobar";
+    approve.addEventListener("click", async () => {
+      approve.disabled = true;
+      try {
+        const { error } = await supabase.from("customer_reviews").update({ is_approved: true }).eq("id", review.id);
+        if (error) throw error;
+        await refreshReviews(supabase);
+        showStatus(dashboardStatus, "Opinión aprobada y visible en el sitio.");
+      } catch (error) {
+        showStatus(dashboardStatus, `No se pudo aprobar: ${error.message}`, true);
+      } finally {
+        approve.disabled = false;
+      }
+    });
+    actions.append(approve);
+  }
+
+  const remove = document.createElement("button");
+  remove.className = "button button-danger";
+  remove.type = "button";
+  remove.textContent = review.is_approved ? "Eliminar" : "Rechazar";
+  remove.addEventListener("click", async () => {
+    const action = review.is_approved ? "eliminar esta opinión" : "rechazar y eliminar esta opinión";
+    if (!window.confirm(`¿Querés ${action}?`)) return;
+    remove.disabled = true;
+    try {
+      const { error } = await supabase.from("customer_reviews").delete().eq("id", review.id);
+      if (error) throw error;
+      await refreshReviews(supabase);
+      showStatus(dashboardStatus, "Opinión eliminada.");
+    } catch (error) {
+      showStatus(dashboardStatus, `No se pudo eliminar: ${error.message}`, true);
+    } finally {
+      remove.disabled = false;
+    }
+  });
+  actions.append(remove);
+  row.append(details, actions);
+  return row;
+}
+
+async function refreshReviews(supabase) {
+  const reviewList = document.querySelector("#review-list");
+  reviewList.replaceChildren();
+  const { data, error } = await supabase
+    .from("customer_reviews")
+    .select("id,reviewer_name,comment,quality_rating,attention_rating,price_rating,is_approved,created_at")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  if (!data.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-list";
+    empty.textContent = "Todavía no hay opiniones enviadas.";
+    reviewList.append(empty);
+    return;
+  }
+  reviewList.append(...data.map((review) => makeReviewRow(review, supabase)));
+}
+
 function validateImageUrl(value) {
   if (!value) return "";
   const parsed = new URL(value);
@@ -131,9 +208,9 @@ async function startPanel(supabase, session) {
   }
   modeBadge.textContent = "Supabase · Asesor";
   try {
-    await refreshProperties(supabase);
+    await Promise.all([refreshProperties(supabase), refreshReviews(supabase)]);
   } catch (error) {
-    showStatus(dashboardStatus, `No se pudieron cargar las propiedades: ${error.message}`, true);
+    showStatus(dashboardStatus, `No se pudieron cargar los datos del panel: ${error.message}`, true);
   }
 }
 
@@ -237,6 +314,15 @@ async function initialize() {
         await refreshProperties(supabase);
       } catch (error) {
         showStatus(dashboardStatus, `No se pudieron actualizar las propiedades: ${error.message}`, true);
+      }
+    });
+
+    document.querySelector("#review-refresh-button").addEventListener("click", async () => {
+      clearStatus(dashboardStatus);
+      try {
+        await refreshReviews(supabase);
+      } catch (error) {
+        showStatus(dashboardStatus, `No se pudieron actualizar las opiniones: ${error.message}`, true);
       }
     });
 
