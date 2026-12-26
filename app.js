@@ -295,7 +295,12 @@ function speak(text) {
 
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "es-AR";
+  const voices = window.speechSynthesis.getVoices();
+  const voice = voices.find((item) => /^es-AR/i.test(item.lang))
+    || voices.find((item) => /^es([_-]|$)/i.test(item.lang));
+  utterance.lang = voice?.lang || "es-AR";
+  if (voice) utterance.voice = voice;
+  voiceStatus.textContent = "Preparando lectura en voz alta.";
   utterance.onstart = () => {
     voiceStatus.textContent = "Reproduciendo lectura. Usá “Detener audio” para interrumpirla.";
   };
@@ -304,7 +309,7 @@ function speak(text) {
   };
   utterance.onerror = (event) => {
     if (event.error !== "canceled" && event.error !== "interrupted") {
-      voiceStatus.textContent = "No se pudo reproducir la voz. Podés usar el lector de pantalla del dispositivo.";
+      voiceStatus.textContent = "No se pudo reproducir la voz. Revisá el volumen y la función de texto a voz del dispositivo, o usá su lector de pantalla.";
     }
   };
   window.speechSynthesis.speak(utterance);
@@ -335,7 +340,12 @@ function startVoiceSearch() {
     showFavorites = false;
     document.querySelector("#favorites-filter").setAttribute("aria-pressed", "false");
     renderProperties();
-    voiceStatus.textContent = `Buscando propiedades para: ${transcript}.`;
+    const results = visibleProperties();
+    const response = results.length
+      ? `Encontré ${results.length} ${results.length === 1 ? "propiedad" : "propiedades"} para ${transcript}. ${results.map(propertySpeech).join(" Siguiente propiedad. ")}`
+      : `No encontré propiedades para ${transcript}. Probá con otra ciudad o barrio.`;
+    voiceStatus.textContent = `Resultados para: ${transcript}. Iniciando lectura.`;
+    speak(response);
     document.querySelector("#propiedades").scrollIntoView({ behavior: "smooth" });
   };
   recognition.onerror = (event) => {
