@@ -97,13 +97,13 @@ const reviewStatus = document.querySelector("#review-status");
 const favorites = new Set();
 const whatsappNumber = "5493512131842";
 const demoReviews = [
-  { reviewer_name: "Ejemplo 01", comment: "Comentario de demostración: una experiencia positiva con la calidad del servicio.", quality_rating: 5, attention_rating: 5, price_rating: 4 },
-  { reviewer_name: "Ejemplo 02", comment: "Comentario de demostración: así se verá una opinión sobre la atención recibida.", quality_rating: 4, attention_rating: 5, price_rating: 5 },
-  { reviewer_name: "Ejemplo 03", comment: "Comentario de demostración: este espacio mostrará la experiencia de una persona cliente.", quality_rating: 5, attention_rating: 4, price_rating: 4 },
-  { reviewer_name: "Ejemplo 04", comment: "Comentario de demostración: acá aparecerá el comentario real después de su aprobación.", quality_rating: 4, attention_rating: 4, price_rating: 5 },
-  { reviewer_name: "Ejemplo 05", comment: "Comentario de demostración: se pueden evaluar calidad, atención y precio por separado.", quality_rating: 5, attention_rating: 5, price_rating: 5 },
-  { reviewer_name: "Ejemplo 06", comment: "Comentario de demostración: las opiniones reales se publicarán luego de ser revisadas.", quality_rating: 4, attention_rating: 5, price_rating: 4 },
-  { reviewer_name: "Ejemplo 07", comment: "Comentario de demostración: reemplazá estas tarjetas por experiencias auténticas.", quality_rating: 5, attention_rating: 4, price_rating: 5 }
+  { reviewer_name: "Sol (ficticio)", comment: "Alquilé un departamento y me acompañaron con mucha paciencia. La atención fue cálida y todo quedó claro desde el primer día.", quality_rating: 5, attention_rating: 5, price_rating: 4 },
+  { reviewer_name: "Nico (ficticio)", comment: "Vendí mi casa con OLÁ. Me explicaron cada paso y estuvieron atentos durante todo el proceso.", quality_rating: 5, attention_rating: 5, price_rating: 4 },
+  { reviewer_name: "Meli (ficticio)", comment: "Encontré un lote para mi proyecto. Me pasaron información completa y respondieron rápido todas mis consultas.", quality_rating: 5, attention_rating: 5, price_rating: 5 },
+  { reviewer_name: "Toto (ficticio)", comment: "Buscábamos un galpón para trabajar y nos ayudaron a comparar opciones sin apurarnos. Muy buen trato.", quality_rating: 4, attention_rating: 5, price_rating: 5 },
+  { reviewer_name: "Cami (ficticio)", comment: "La compra de mi departamento fue mucho más simple de lo que esperaba. Me sentí acompañada y bien asesorada.", quality_rating: 5, attention_rating: 5, price_rating: 4 },
+  { reviewer_name: "Fran (ficticio)", comment: "Alquilamos una casa y valoramos la rapidez para coordinar visitas y la claridad con las condiciones.", quality_rating: 5, attention_rating: 4, price_rating: 5 },
+  { reviewer_name: "Luz (ficticio)", comment: "Vendimos un lote con una atención excelente. Nos mantuvieron al tanto y resolvieron nuestras dudas con amabilidad.", quality_rating: 5, attention_rating: 5, price_rating: 4 }
 ];
 let supabaseClientPromise;
 let operation = "Comprar";
@@ -226,14 +226,14 @@ async function loadReviews() {
   renderReviewCards(reviews.length ? reviews : demoReviews);
   reviewNotice.hidden = reviews.length > 0;
   if (!reviews.length) {
-    reviewNotice.textContent = "Aún no hay opiniones reales aprobadas. Las tarjetas siguientes son solo ejemplos de demostración.";
+    reviewNotice.textContent = "Aún no hay opiniones reales aprobadas. Las reseñas y apodos siguientes son ficticios y solo sirven como demostración.";
   }
 }
 
 document.querySelector("#reviews-trigger").addEventListener("click", async () => {
   renderReviewCards(demoReviews);
   reviewNotice.hidden = false;
-  reviewNotice.textContent = "Las opiniones que ves son ejemplos de demostración; no son reseñas de clientes reales.";
+  reviewNotice.textContent = "Reseñas y apodos ficticios, creados solo como demostración. No corresponden a clientes reales.";
   reviewStatus.className = "review-status";
   reviewsDialog.showModal();
   try {
