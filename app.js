@@ -92,19 +92,9 @@ const dialog = document.querySelector("#property-dialog");
 const dialogContent = document.querySelector("#dialog-content");
 const reviewsDialog = document.querySelector("#reviews-dialog");
 const reviewList = document.querySelector("#review-list");
-const reviewNotice = document.querySelector("#reviews-notice");
 const reviewStatus = document.querySelector("#review-status");
 const favorites = new Set();
 const whatsappNumber = "5493512131842";
-const demoReviews = [
-  { reviewer_name: "Sol (ficticio)", comment: "Alquilé un departamento y me acompañaron con mucha paciencia. La atención fue cálida y todo quedó claro desde el primer día.", quality_rating: 5, attention_rating: 5, price_rating: 4 },
-  { reviewer_name: "Nico (ficticio)", comment: "Vendí mi casa con OLÁ. Me explicaron cada paso y estuvieron atentos durante todo el proceso.", quality_rating: 5, attention_rating: 5, price_rating: 4 },
-  { reviewer_name: "Meli (ficticio)", comment: "Encontré un lote para mi proyecto. Me pasaron información completa y respondieron rápido todas mis consultas.", quality_rating: 5, attention_rating: 5, price_rating: 5 },
-  { reviewer_name: "Toto (ficticio)", comment: "Buscábamos un galpón para trabajar y nos ayudaron a comparar opciones sin apurarnos. Muy buen trato.", quality_rating: 4, attention_rating: 5, price_rating: 5 },
-  { reviewer_name: "Cami (ficticio)", comment: "La compra de mi departamento fue mucho más simple de lo que esperaba. Me sentí acompañada y bien asesorada.", quality_rating: 5, attention_rating: 5, price_rating: 4 },
-  { reviewer_name: "Fran (ficticio)", comment: "Alquilamos una casa y valoramos la rapidez para coordinar visitas y la claridad con las condiciones.", quality_rating: 5, attention_rating: 4, price_rating: 5 },
-  { reviewer_name: "Luz (ficticio)", comment: "Vendimos un lote con una atención excelente. Nos mantuvieron al tanto y resolvieron nuestras dudas con amabilidad.", quality_rating: 5, attention_rating: 5, price_rating: 4 }
-];
 let supabaseClientPromise;
 let operation = "Comprar";
 let searchTerm = "";
@@ -211,8 +201,7 @@ function renderReviewCards(reviews) {
 async function loadReviews() {
   const supabase = await getSupabaseClient();
   if (!supabase) {
-    renderReviewCards(demoReviews);
-    reviewNotice.hidden = false;
+    renderReviewCards([]);
     return;
   }
   const { data, error } = await supabase
@@ -223,17 +212,11 @@ async function loadReviews() {
     .limit(7);
   if (error) throw error;
   const reviews = data || [];
-  renderReviewCards(reviews.length ? reviews : demoReviews);
-  reviewNotice.hidden = reviews.length > 0;
-  if (!reviews.length) {
-    reviewNotice.textContent = "Aún no hay opiniones reales aprobadas. Las reseñas y apodos siguientes son ficticios y solo sirven como demostración.";
-  }
+  renderReviewCards(reviews);
 }
 
 document.querySelector("#reviews-trigger").addEventListener("click", async () => {
-  renderReviewCards(demoReviews);
-  reviewNotice.hidden = false;
-  reviewNotice.textContent = "Reseñas y apodos ficticios, creados solo como demostración. No corresponden a clientes reales.";
+  renderReviewCards([]);
   reviewStatus.className = "review-status";
   reviewsDialog.showModal();
   try {

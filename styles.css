@@ -148,7 +148,6 @@ h1, h2, h3, p { margin-top: 0; }
 .reviews-header .eyebrow { margin-bottom: 8px; }
 .reviews-header h2 { margin: 0 0 8px; color: var(--ink); font: 700 25px "Manrope", sans-serif; }
 .reviews-header > p:last-child, .review-form-section > p { color: #788396; font-size: 12px; line-height: 1.6; }
-.demo-notice { margin: 16px 0; padding: 10px 12px; border-radius: 7px; background: #fff7e6; color: #805b16; font-size: 11px; line-height: 1.5; }
 .review-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; }
 .review-card { padding: 14px; border: 1px solid #e8ebf0; border-radius: 9px; background: #fff; }
 .review-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
