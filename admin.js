@@ -273,7 +273,7 @@ async function initialize() {
         const imageUrl = validateImageUrl(String(formData.get("imageUrl") || "").trim());
         const uploaded = file && file.size
           ? await uploadImage(supabase, file)
-          : { image: imageUrl || "assets/house-coast.svg", image_path: "" };
+          : { image: imageUrl, image_path: "" };
         uploadedPath = uploaded.image_path;
         const property = {
           title: String(formData.get("title")).trim(),

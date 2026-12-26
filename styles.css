@@ -23,7 +23,7 @@ a { color: inherit; text-decoration: none; }
 }
 .brand { width: 200px; display: grid; grid-template-columns: 48px auto; grid-template-rows: 35px 15px; align-items: center; }
 .brand-mark { width: 43px; grid-row: 1 / 3; fill: none; stroke: var(--navy); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.brand-name { font: 800 30px/.9 "Manrope", sans-serif; letter-spacing: -2px; color: var(--navy); }
+.brand-name { font: 800 25px/.9 "Manrope", sans-serif; letter-spacing: -1.5px; color: var(--navy); }
 .brand-name span, .footer-brand span { color: var(--green); }
 .brand-caption { font-size: 7px; font-weight: 700; letter-spacing: 1.08px; color: #69758b; }
 .main-nav { display: flex; gap: 42px; margin-left: auto; margin-right: 52px; }
@@ -42,8 +42,7 @@ a { color: inherit; text-decoration: none; }
 }
 .hero-photo, .hero-shade { position: absolute; inset: 0; }
 .hero-photo {
-  background-image: url("assets/house-coast.svg");
-  background-size: cover; background-position: center 53%;
+  background: radial-gradient(ellipse at 82% 18%, rgba(19, 187, 116, .28), transparent 34%), linear-gradient(125deg, #102e79 0%, #234468 58%, #526f72 100%);
 }
 .hero-shade { background: linear-gradient(90deg, rgba(11, 27, 52, .76) 0%, rgba(14, 27, 45, .47) 43%, rgba(16, 26, 40, .04) 100%), linear-gradient(0deg, rgba(10, 27, 49, .25), transparent 45%); }
 .hero-content { position: relative; z-index: 1; margin: -12px 0 0 12.1%; max-width: 540px; }
@@ -129,6 +128,9 @@ h1, h2, h3, p { margin-top: 0; }
 .property-card:hover { transform: translateY(-4px); box-shadow: 0 13px 30px rgba(31, 45, 68, .11); }
 .property-image { height: 220px; background: #e8edf5; position: relative; }
 .property-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.property-image-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; color: #647083; background: linear-gradient(135deg, #edf1f5, #e1e8ed); text-align: center; }
+.property-image-placeholder span { font-size: 12px; font-weight: 700; }
+.property-image-placeholder small { font-size: 10px; }
 .property-badge { position: absolute; left: 15px; top: 15px; background: #fff; color: var(--navy); padding: 7px 10px; font-size: 9px; font-weight: 700; letter-spacing: .4px; }
 .favorite-button { position: absolute; right: 14px; top: 13px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; color: #687385; font-size: 19px; cursor: pointer; line-height: 1; }
 .favorite-button.is-favorite { color: #e96868; }

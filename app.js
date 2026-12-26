@@ -1,89 +1,4 @@
-let properties = [
-  {
-    id: 1,
-    title: "Casa de luz en el bosque",
-    location: "Cariló, Buenos Aires",
-    type: "Casa",
-    operation: "Comprar",
-    price: "USD 248.000",
-    amount: 248000,
-    beds: 3,
-    baths: 2,
-    area: 168,
-    image: "assets/house-coast.svg",
-    description: "Una casa luminosa entre árboles, con espacios amplios, galería y jardín privado. Un refugio tranquilo a minutos del mar."
-  },
-  {
-    id: 2,
-    title: "Aires de ciudad",
-    location: "Palermo, Buenos Aires",
-    type: "Departamento",
-    operation: "Alquilar",
-    price: "USD 1.200 / mes",
-    amount: 1200,
-    beds: 2,
-    baths: 2,
-    area: 94,
-    image: "assets/city-apartment.svg",
-    description: "Diseño contemporáneo, balcón aterrazado y una ubicación ideal para disfrutar todo lo que el barrio tiene para ofrecer."
-  },
-  {
-    id: 3,
-    title: "Refugio entre montañas",
-    location: "San Martín de los Andes, Neuquén",
-    type: "Casa de campo",
-    operation: "Comprar",
-    price: "USD 315.000",
-    amount: 315000,
-    beds: 4,
-    baths: 3,
-    area: 212,
-    image: "assets/mountain-cabin.svg",
-    description: "Madera, piedra y grandes ventanales en una casa rodeada de naturaleza. El lugar perfecto para bajar el ritmo."
-  },
-  {
-    id: 4,
-    title: "Un clásico renovado",
-    location: "Recoleta, Buenos Aires",
-    type: "Departamento",
-    operation: "Comprar",
-    price: "USD 189.000",
-    amount: 189000,
-    beds: 2,
-    baths: 1,
-    area: 82,
-    image: "assets/apartment-interior.svg",
-    description: "Detalles originales, interiores renovados y una luz increíble. Un departamento con carácter en un edificio de época."
-  },
-  {
-    id: 5,
-    title: "Casa patio del sol",
-    location: "Córdoba, Córdoba",
-    type: "Casa",
-    operation: "Alquilar",
-    price: "USD 850 / mes",
-    amount: 850,
-    beds: 3,
-    baths: 2,
-    area: 145,
-    image: "assets/patio-house.svg",
-    description: "Patio verde, cocina integrada y rincones pensados para compartir. Un hogar cálido en una zona residencial."
-  },
-  {
-    id: 6,
-    title: "Casa abierta al paisaje",
-    location: "Villa La Angostura, Neuquén",
-    type: "Casa de campo",
-    operation: "Comprar",
-    price: "USD 420.000",
-    amount: 420000,
-    beds: 4,
-    baths: 3,
-    area: 236,
-    image: "assets/lakeside-home.svg",
-    description: "Arquitectura integrada al entorno, vistas abiertas y una galería que invita a disfrutar cada estación."
-  }
-];
+let properties = [];
 
 const grid = document.querySelector("#property-grid");
 const countLabel = document.querySelector("#results-count");
@@ -96,6 +11,22 @@ const reviewList = document.querySelector("#review-list");
 const reviewStatus = document.querySelector("#review-status");
 const favorites = new Set();
 const whatsappNumber = "5493512131842";
+const referencePropertyTitles = new Set([
+  "Casa de luz en el bosque",
+  "Aires de ciudad",
+  "Refugio entre montañas",
+  "Un clásico renovado",
+  "Casa patio del sol",
+  "Casa abierta al paisaje"
+]);
+const referencePropertyImages = new Set([
+  "assets/house-coast.svg",
+  "assets/city-apartment.svg",
+  "assets/mountain-cabin.svg",
+  "assets/apartment-interior.svg",
+  "assets/patio-house.svg",
+  "assets/lakeside-home.svg"
+]);
 let supabaseClientPromise;
 let operation = "Comprar";
 let searchTerm = "";
@@ -129,7 +60,7 @@ function renderProperties() {
   grid.innerHTML = results.map((property) => `
     <article class="property-card" data-property="${escapeHtml(property.id)}" tabindex="0" aria-label="${escapeHtml(property.title)}, ${escapeHtml(property.location)}, ${escapeHtml(property.price)}">
       <div class="property-image">
-        <img src="${escapeHtml(property.image)}" alt="" loading="lazy" />
+        ${property.image ? `<img src="${escapeHtml(property.image)}" alt="" loading="lazy" />` : `<div class="property-image-placeholder" role="img" aria-label="Foto de ${escapeHtml(property.title)} pendiente de carga"><span>Foto real de la propiedad</span><small>Se agregará al publicar el aviso</small></div>`}
         <span class="property-badge">${property.operation === "Comprar" ? "EN VENTA" : "EN ALQUILER"}</span>
         <button class="favorite-button ${favorites.has(String(property.id)) ? "is-favorite" : ""}" type="button" data-favorite="${escapeHtml(property.id)}" aria-label="${favorites.has(String(property.id)) ? "Quitar de favoritos" : "Agregar a favoritos"}" aria-pressed="${favorites.has(String(property.id))}">${favorites.has(String(property.id)) ? "♥" : "♡"}</button>
       </div>
@@ -154,9 +85,16 @@ function renderProperties() {
   `).join("");
   countLabel.textContent = results.length
     ? `${results.length} ${results.length === 1 ? "propiedad encontrada" : "propiedades encontradas"}`
-    : "No hay propiedades para esta búsqueda";
+    : properties.length ? "No hay propiedades para esta búsqueda" : "Todavía no hay propiedades publicadas";
   grid.hidden = results.length === 0;
   emptyState.hidden = results.length !== 0;
+  if (!properties.length) {
+    emptyState.querySelector("h3").textContent = "Próximamente";
+    emptyState.querySelector("p").textContent = "Estamos preparando el catálogo. Acá aparecerán propiedades con fotos y precios reales.";
+  } else {
+    emptyState.querySelector("h3").textContent = "No encontramos propiedades";
+    emptyState.querySelector("p").textContent = "Probá con otra búsqueda o quitá algunos filtros.";
+  }
   document.querySelector("#favorite-count").textContent = favorites.size;
 }
 
@@ -290,13 +228,13 @@ function showProperty(propertyId) {
   const property = properties.find((item) => String(item.id) === String(propertyId));
   if (!property) return;
   dialogContent.innerHTML = `
-    <div class="dialog-image"><img src="${escapeHtml(property.image)}" alt="" /></div>
+    <div class="dialog-image">${property.image ? `<img src="${escapeHtml(property.image)}" alt="" />` : `<div class="property-image-placeholder" role="img" aria-label="Foto de ${escapeHtml(property.title)} pendiente de carga"><span>Foto real de la propiedad</span><small>Se agregará al publicar el aviso</small></div>`}</div>
     <div class="dialog-details">
       <p class="property-location">${escapeHtml(property.location)} · ${escapeHtml(property.type)}</p>
       <h2>${escapeHtml(property.title)}</h2>
       <p>${escapeHtml(property.description)}</p>
       <div class="property-meta"><span>${escapeHtml(property.beds)} dormitorios</span><span>${escapeHtml(property.baths)} baños</span><span>${escapeHtml(property.area)} m²</span></div>
-      <p><strong>${escapeHtml(property.price)}</strong></p>
+      <p><strong>${escapeHtml(property.price || "Consultar precio")}</strong></p>
       <a class="map-link dialog-map-link" href="${googleMapsLink(property)}" target="_blank" rel="noopener noreferrer">Ver zona en Google Maps <span aria-hidden="true">↗</span></a>
       <a class="contact-button" href="${whatsappLink(`Hola, quisiera más información sobre ${property.title} en ${property.location}.`)}" target="_blank" rel="noopener noreferrer">Consultar por esta propiedad <span>↗</span></a>
       <button class="voice-button primary dialog-speak" type="button" data-speak-property="${escapeHtml(property.id)}">Escuchar esta propiedad</button>
@@ -412,13 +350,15 @@ async function loadPublishedProperties() {
     .order("created_at", { ascending: false });
   if (error) throw error;
 
-  properties = data || [];
+  properties = (data || []).filter((property) =>
+    !referencePropertyTitles.has(property.title) && !referencePropertyImages.has(property.image)
+  );
 }
 
 async function initializeProperties() {
   try {
     await loadPublishedProperties();
-    initializeProperties();
+    renderProperties();
   } catch (error) {
     console.error("No se pudieron cargar las propiedades publicadas:", error);
     countLabel.textContent = "No se pudieron cargar las propiedades. Volvé a intentar más tarde.";
@@ -433,7 +373,7 @@ document.querySelectorAll(".search-tab").forEach((tab) => {
   tab.addEventListener("click", () => {
     operation = tab.dataset.operation;
     document.querySelectorAll(".search-tab").forEach((item) => item.classList.toggle("active", item === tab));
-    renderProperties();
+    initializeProperties();
   });
 });
 
@@ -521,7 +461,7 @@ installButton.addEventListener("click", async () => {
   deferredInstallPrompt.prompt();
   const { outcome } = await deferredInstallPrompt.userChoice;
   installStatus.textContent = outcome === "accepted"
-    ? "Se inició la instalación de OLÁ."
+    ? "Se inició la instalación de ciaohome."
     : "La instalación se canceló. Podés volver a intentarlo desde este botón.";
   deferredInstallPrompt = null;
   installButton.hidden = outcome === "accepted";
@@ -530,7 +470,7 @@ installButton.addEventListener("click", async () => {
 window.addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
   installButton.hidden = true;
-  installStatus.textContent = "OLÁ quedó instalada en tu dispositivo.";
+  installStatus.textContent = "ciaohome quedó instalada en tu dispositivo.";
 });
 
 if ("serviceWorker" in navigator) {

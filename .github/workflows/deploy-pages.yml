@@ -1,4 +1,4 @@
-name: Deploy OLÁ site
+name: Deploy ciaohome site
 
 on:
   push:

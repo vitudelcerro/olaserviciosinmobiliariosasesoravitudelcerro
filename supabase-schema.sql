@@ -8,11 +8,13 @@ create table if not exists public.properties (
   beds integer not null default 0 check (beds between 0 and 30),
   baths integer not null default 0 check (baths between 0 and 30),
   area numeric not null default 0 check (area between 0 and 100000),
-  image text not null default 'assets/house-coast.svg',
+  image text not null default '',
   image_path text not null default '',
   description text not null default '',
   created_at timestamptz not null default now()
 );
+
+alter table public.properties alter column image set default '';
 
 alter table public.properties enable row level security;
 grant select on public.properties to anon, authenticated;

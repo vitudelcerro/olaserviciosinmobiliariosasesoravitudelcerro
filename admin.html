@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#102e79" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Panel asesor — OLÁ Servicios Inmobiliarios</title>
+    <title>Panel asesor — ciaohome</title>
     <link rel="stylesheet" href="admin.css" />
   </head>
   <body>
     <div class="top-stripe"></div>
     <header class="topbar">
       <a class="brand" href="index.html">
-        <span class="brand-name">OLÁ<span>.</span></span>
+        <span class="brand-name">ciao<span>home</span></span>
         <span class="brand-caption">PANEL DE ASESORES</span>
       </a>
       <div class="header-actions">
@@ -26,7 +26,7 @@
       <section class="panel" id="login-panel">
         <p class="eyebrow">ACCESO DE ASESORES</p>
         <h1>Ingresar al panel</h1>
-        <p class="intro">Accedé con la cuenta autorizada para administrar las propiedades de OLÁ.</p>
+        <p class="intro">Accedé con la cuenta autorizada para administrar el catálogo de ciaohome.</p>
         <form id="login-form" class="login-form">
           <label>Correo electrónico
             <input name="email" type="email" autocomplete="username" required />
@@ -47,13 +47,13 @@
 
       <div id="dashboard" hidden>
         <section class="panel">
-          <p class="eyebrow">CATÁLOGO OLÁ</p>
+          <p class="eyebrow">CATÁLOGO CIAOHOME</p>
           <h1>Publicar una propiedad</h1>
           <p class="intro">Los cambios se publican en el catálogo para todos los visitantes.</p>
           <form id="property-form">
             <div class="form-grid">
               <label>Título
-                <input name="title" placeholder="Ej.: Casa luminosa en Nueva Córdoba" maxlength="120" required />
+                <input name="title" placeholder="Ej.: Apartamento luminoso en el centro" maxlength="120" required />
               </label>
               <label>Operación
                 <select name="operation" required>
@@ -62,7 +62,7 @@
                 </select>
               </label>
               <label>Ubicación
-                <input name="location" placeholder="Barrio, ciudad" maxlength="120" required />
+                <input name="location" placeholder="Barrio, ciudad o región" maxlength="120" required />
               </label>
               <label>Tipo de propiedad
                 <select name="type" required>
@@ -72,7 +72,7 @@
                 </select>
               </label>
               <label>Precio
-                <input name="price" placeholder="Ej.: USD 165.000 o $ 540.000 / mes" maxlength="80" required />
+                <input name="price" placeholder="Ej.: USD 250,000 o EUR 1,200 / mes" maxlength="80" required />
               </label>
               <label>Dormitorios
                 <input name="beds" type="number" min="0" max="30" value="0" required />
@@ -83,7 +83,7 @@
               <label>Superficie (m²)
                 <input name="area" type="number" min="0" max="100000" value="0" required />
               </label>
-              <label>Foto (JPG, PNG o WebP; hasta 8 MB)
+              <label>Foto real de la propiedad (JPG, PNG o WebP; hasta 8 MB)
                 <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
               </label>
               <label>O enlace HTTPS de imagen
@@ -126,7 +126,7 @@
       </div>
     </main>
 
-    <footer>OLÁ Servicios Inmobiliarios · Consultas WhatsApp: 351 213 1842</footer>
+    <footer>ciaohome · Consultas WhatsApp: 351 213 1842</footer>
     <script src="supabase-config.js"></script>
     <script src="admin.js" type="module"></script>
   </body>

@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "OLÁ Servicios Inmobiliarios",
-  "short_name": "OLÁ Inmobiliaria",
-  "description": "Encontrá tu próximo hogar con OLÁ Servicios Inmobiliarios.",
+  "name": "ciaohome",
+  "short_name": "ciaohome",
+  "description": "Encontrá tu próximo hogar con ciaohome.",
   "lang": "es-AR",
   "start_url": "./",
   "scope": "./",

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ola-inmobiliaria-v1";
+const CACHE_NAME = "ciaohome-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,12 +6,6 @@ const APP_SHELL = [
   "./app.js",
   "./manifest.webmanifest",
   "./assets/pwa-icon.svg",
-  "./assets/house-coast.svg",
-  "./assets/city-apartment.svg",
-  "./assets/mountain-cabin.svg",
-  "./assets/apartment-interior.svg",
-  "./assets/patio-house.svg",
-  "./assets/lakeside-home.svg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -27,7 +21,10 @@ self.addEventListener("activate", (event) => {
     caches.keys()
       .then((cacheNames) => Promise.all(
         cacheNames
-          .filter((cacheName) => cacheName.startsWith("ola-inmobiliaria-") && cacheName !== CACHE_NAME)
+          .filter((cacheName) =>
+            (cacheName.startsWith("ola-inmobiliaria-") || cacheName.startsWith("ciaohome-"))
+            && cacheName !== CACHE_NAME
+          )
           .map((cacheName) => caches.delete(cacheName))
       ))
       .then(() => self.clients.claim())
